@@ -1,0 +1,93 @@
+classDiagram
+    class Model {
+        +String username
+        +u32 pomodoro_duration_mins
+        +u32 short_break_mins
+        +u32 long_break_mins
+        +bool auto_start
+        +Page page
+        +TimerState timer_state
+        +Phase phase
+        +u32 remaining_secs
+        +u32 sessions_completed
+        +String input_buffer
+        +init() Model$
+        +load()
+        +save()
+    }
+
+    class Page {
+        <<enumeration>>
+        Timer
+        Settings
+        Prompt(PromptType)
+    }
+
+    class Phase {
+        <<enumeration>>
+        Work
+        ShortBreak
+        LongBreak
+    }
+
+    class TimerState {
+        <<enumeration>>
+        Running
+        Paused
+    }
+
+    class PromptType {
+        <<enumeration>>
+        Username
+        PomodoroDuration
+        ShortBreak
+        LongBreak
+    }
+
+    class Msg {
+        <<enumeration>>
+        Navigate(Page)
+        TogglePause
+        SkipSession
+        Tick
+        ResetTimer
+        SetUsername(String)
+        SetPomodoroDuration(u32)
+        SetShortBreak(u32)
+        SetLongBreak(u32)
+        ToggleAutoStart
+        SaveSettings
+        InputChar(char)
+        Backspace
+        Enter
+        SetInputBuffer(String)
+    }
+
+    class View {
+        <<interface>>
+        +run(Model, update_fn)
+    }
+
+    class TuiView {
+        +new() TuiView$
+        +run(Model, update_fn)
+        -render(Model)
+    }
+
+    class GuiView {
+        +new() GuiView$
+        +run(Model, update_fn)
+    }
+
+    class DioxusView {
+        +new() DioxusView$
+        +run(Model, update_fn)
+    }
+
+    Model *-- Page
+    Model *-- Phase
+    Model *-- TimerState
+    Page *-- PromptType
+    View <|-- TuiView
+    View <|-- GuiView
+    View <|-- DioxusView

@@ -1,0 +1,34 @@
+sequenceDiagram
+    participant Main
+    participant Model
+    participant GuiView
+    participant FLTK
+    participant Update
+
+    Main->>Model: init()
+    Model-->>Main: model
+
+    Main->>GuiView: new()
+    GuiView-->>Main: view
+
+    Main->>GuiView: run(model, update_fn)
+    
+    GuiView->>FLTK: app::App::default()
+    GuiView->>FLTK: app::channel() (s, r)
+    GuiView->>FLTK: add_timeout3(1 sec, send Msg::Tick)
+    GuiView->>GuiView: render(pack, model, s)
+    
+    loop Event Loop
+        FLTK->>FLTK: app.wait()
+        
+        alt Has Event in Channel
+            FLTK-->>GuiView: r.recv() Msg
+            GuiView->>Update: update(Msg, model)
+            Update-->>GuiView: new_model
+            GuiView->>GuiView: render(pack, new_model, s)
+            GuiView->>FLTK: app::redraw()
+        end
+    end
+
+    FLTK-->>GuiView: Exit
+    GuiView-->>Main: return

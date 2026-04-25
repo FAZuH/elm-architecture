@@ -1,0 +1,35 @@
+sequenceDiagram
+    participant Main
+    participant Model
+    participant DioxusView
+    participant DioxusApp
+    participant Update
+
+    Main->>Model: init()
+    Model-->>Main: model
+
+    Main->>DioxusView: new()
+    DioxusView-->>Main: view
+
+    Main->>DioxusView: run(model, update_fn)
+    
+    DioxusView->>DioxusApp: Store model & update_fn in static Mutex
+    DioxusView->>DioxusApp: dioxus::launch(app)
+    
+    DioxusApp->>DioxusApp: use_signal(initial_model)
+    DioxusApp->>DioxusApp: use_future(1 sec loop)
+    
+    loop Event Loop
+        par Ticker
+            DioxusApp->>Update: update(Msg::Tick, model)
+            Update-->>DioxusApp: new_model
+            DioxusApp->>DioxusApp: state.set(new_model)
+        and User Input
+            DioxusApp->>Update: update(Msg, model)
+            Update-->>DioxusApp: new_model
+            DioxusApp->>DioxusApp: state.set(new_model)
+        end
+    end
+
+    DioxusApp-->>DioxusView: Exit
+    DioxusView-->>Main: return

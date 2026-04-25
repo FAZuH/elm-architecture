@@ -1,0 +1,36 @@
+sequenceDiagram
+    participant Main
+    participant Model
+    participant TuiView
+    participant Crossterm
+    participant Update
+
+    Main->>Model: init()
+    Model-->>Main: model
+
+    Main->>TuiView: new()
+    TuiView-->>Main: view
+
+    Main->>TuiView: run(model, update_fn)
+    
+    TuiView->>Crossterm: enable_raw_mode()
+    TuiView->>TuiView: render(model)
+    
+    loop Event Loop
+        TuiView->>Crossterm: event::poll(1 sec)
+        
+        alt Has Key Event
+            Crossterm-->>TuiView: Key Event (c, Backspace, Enter, Esc)
+            TuiView->>Update: update(Msg, model)
+            Update-->>TuiView: new_model
+            TuiView->>TuiView: render(new_model)
+        else Timeout (1 sec passed)
+            Crossterm-->>TuiView: None
+            TuiView->>Update: update(Msg::Tick, model)
+            Update-->>TuiView: new_model
+            TuiView->>TuiView: render(new_model)
+        end
+    end
+
+    TuiView->>Crossterm: disable_raw_mode()
+    TuiView-->>Main: return
